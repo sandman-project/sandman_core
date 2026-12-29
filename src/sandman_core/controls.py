@@ -153,6 +153,88 @@ class ControlConfig:
             and (self.__cool_down_duration_ms == other.__cool_down_duration_ms)
         )
 
+    def load_from_json(
+        self, config_json: dict[str, typing.Any], source_name: str
+    ) -> None:
+        """Load the config from JSON."""
+        try:
+            self.name = config_json["name"]
+
+        except KeyError:
+            _logger.warning(
+                "Missing 'name' key in control config from '%s'.",
+                source_name,
+            )
+
+        except (TypeError, ValueError):
+            _logger.warning(
+                "Invalid name '%s' in control config from '%s'.",
+                str(config_json["name"]),
+                source_name,
+            )
+
+        try:
+            self.up_gpio_line = config_json["upGPIOLine"]
+
+        except KeyError:
+            _logger.warning(
+                "Missing 'up GPIO line' key in control config from '%s'.",
+                source_name,
+            )
+
+        except (TypeError, ValueError):
+            _logger.warning(
+                "Invalid up GPIO line '%s' in control config from '%s'.",
+                str(config_json["upGPIOLine"]),
+                source_name,
+            )
+
+        try:
+            self.down_gpio_line = config_json["downGPIOLine"]
+
+        except KeyError:
+            _logger.warning(
+                "Missing 'down GPIO line' key in control config from '%s'.",
+                source_name,
+            )
+
+        except (TypeError, ValueError):
+            _logger.warning(
+                "Invalid down GPIO line '%s' in control config from '%s'.",
+                str(config_json["downGPIOLine"]),
+                source_name,
+            )
+
+        try:
+            self.moving_duration_ms = config_json["movingDurationMS"]
+
+        except KeyError:
+            _logger.warning(
+                "Missing 'moving duration' key in control config from '%s'.",
+                source_name,
+            )
+
+        except (TypeError, ValueError):
+            _logger.warning(
+                "Invalid moving duration '%s' in control config from '%s'.",
+                str(config_json["movingDurationMS"]),
+                source_name,
+            )
+
+        try:
+            self.cool_down_duration_ms = config_json["coolDownDurationMS"]
+
+        except KeyError:
+            # This is acceptable.
+            pass
+
+        except (TypeError, ValueError):
+            _logger.warning(
+                "Invalid cool down duration '%s' in control config from '%s'.",
+                str(config_json["coolDownDurationMS"]),
+                source_name,
+            )
+
     @classmethod
     def parse_from_file(cls, filename: str) -> typing.Self:
         """Parse a config from a file."""
@@ -170,92 +252,7 @@ class ControlConfig:
                     )
                     return config
 
-                try:
-                    config.name = config_json["name"]
-
-                except KeyError:
-                    _logger.warning(
-                        "Missing 'name' key in control config file '%s'.",
-                        filename,
-                    )
-
-                except (TypeError, ValueError):
-                    _logger.warning(
-                        "Invalid name '%s' in control config file '%s'.",
-                        str(config_json["name"]),
-                        filename,
-                    )
-
-                try:
-                    config.up_gpio_line = config_json["upGPIOLine"]
-
-                except KeyError:
-                    _logger.warning(
-                        "Missing 'up GPIO line' key in control config file "
-                        + "'%s'.",
-                        filename,
-                    )
-
-                except (TypeError, ValueError):
-                    _logger.warning(
-                        "Invalid up GPIO line '%s' in control config file "
-                        + "'%s'.",
-                        str(config_json["upGPIOLine"]),
-                        filename,
-                    )
-
-                try:
-                    config.down_gpio_line = config_json["downGPIOLine"]
-
-                except KeyError:
-                    _logger.warning(
-                        "Missing 'down GPIO line' key in control config file "
-                        + "'%s'.",
-                        filename,
-                    )
-
-                except (TypeError, ValueError):
-                    _logger.warning(
-                        "Invalid down GPIO line '%s' in control config file "
-                        + "'%s'.",
-                        str(config_json["downGPIOLine"]),
-                        filename,
-                    )
-
-                try:
-                    config.moving_duration_ms = config_json["movingDurationMS"]
-
-                except KeyError:
-                    _logger.warning(
-                        "Missing 'moving duration' key in control config file "
-                        + "'%s'.",
-                        filename,
-                    )
-
-                except (TypeError, ValueError):
-                    _logger.warning(
-                        "Invalid moving duration '%s' in control config file "
-                        + "'%s'.",
-                        str(config_json["movingDurationMS"]),
-                        filename,
-                    )
-
-                try:
-                    config.cool_down_duration_ms = config_json[
-                        "coolDownDurationMS"
-                    ]
-
-                except KeyError:
-                    # This is acceptable.
-                    pass
-
-                except (TypeError, ValueError):
-                    _logger.warning(
-                        "Invalid cool down duration '%s' in control config "
-                        + "file '%s'.",
-                        str(config_json["coolDownDurationMS"]),
-                        filename,
-                    )
+            config.load_from_json(config_json, filename)
 
         except FileNotFoundError as error:
             _logger.error("Could not find control config file '%s'.", filename)
